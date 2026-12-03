@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Google Calendar Colour Blocks",
+  "version": "1.0.0",
+  "description": "In Month view, shows events with a start time as solid colour blocks, like all-day events.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://calendar.google.com/*"],
+      "js": ["colour-blocks.user.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
