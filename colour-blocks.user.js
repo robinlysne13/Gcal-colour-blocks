@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Google Calendar Colour Blocks
 // @namespace    https://github.com/robinlysne13/gcal-colour-blocks
-// @version      1.0.0
+// @version      1.1.0
 // @description  In Month view, shows events with a start time as solid colour blocks, like all-day events.
 // @match        https://calendar.google.com/*
 // @run-at       document-idle
@@ -29,6 +29,10 @@
   const LIGHT_TEXT = '#ffffff';
   const DARK_TEXT = '#1f1f1f';
   const BRIGHTNESS_CUTOFF = 128;    // above this, a colour counts as light
+
+  // Events on these calendars always get white text, whatever their colour.
+  // Use each calendar's name as it shows in Google Calendar's sidebar.
+  const WHITE_TEXT_CALENDARS = ['Mosa Studio'];
 
   const STYLE = `
     [${BLOCK}] [role="button"] {
@@ -86,6 +90,13 @@
     return brightness > BRIGHTNESS_CUTOFF ? DARK_TEXT : LIGHT_TEXT;
   }
 
+  // Each event carries hidden text for screen readers, such as
+  // "12:30pm to 3pm, Title, Calendar: Mosa Studio, No location, ...".
+  function alwaysWhite(chip) {
+    const text = chip.textContent;
+    return WHITE_TEXT_CALENDARS.some((name) => text.includes(`Calendar: ${name},`));
+  }
+
   function setIfChanged(chip, name, value) {
     if (chip.style.getPropertyValue(name) !== value) chip.style.setProperty(name, value);
   }
@@ -109,7 +120,7 @@
     if (!colour) return undo(chip);
 
     setIfChanged(chip, '--gcb-bg', colour);
-    setIfChanged(chip, '--gcb-text', textColourFor(colour));
+    setIfChanged(chip, '--gcb-text', alwaysWhite(chip) ? LIGHT_TEXT : textColourFor(colour));
     if (!chip.hasAttribute(BLOCK)) chip.setAttribute(BLOCK, '');
     const wrapper = dotWrapper(button, dot);
     if (!wrapper.hasAttribute(DOT)) wrapper.setAttribute(DOT, '');
